@@ -1,15 +1,14 @@
 import bisect
-import json
 import re
 import sys
 import unicodedata as ud
-import zipfile
 from collections import defaultdict
 from pathlib import Path
 from urllib.parse import quote
 
-import fastjsonschema
 from core import greek, hentry, latin, load_h, nfc, read, strip
+
+from yomitan_bank import write_dictionary
 
 base = "https://latin-dict.github.io/Schrevel1831/"
 hes = "https://dmhruprecht.github.io/hesychius/"
@@ -51,7 +50,7 @@ def render(k, desc, lang, mono):
             "   ·   ",
             link("Schrevel 1831 ≈", scan(k, lang)),
         ]
-    return [{"type": "structured-content", "content": [k + "\n" + desc + "\n", *links]}]
+    return [{"type": "structured-content", "content": [desc + "\n", *links]}]
 
 
 def greek_aliases(w):
@@ -78,19 +77,11 @@ def latforms(keys):
     return out
 
 
-def schema(k):
-    return fastjsonschema.compile(read(k + ".schema"))
-
-
-ic, tc = schema("index"), schema("term")
-
-
 def make(name, title, lang, target, data):
     mono = lang == target
     meta = dict(
         title=title,
         format=3,
-        revision="2026.12.23.1",
         sequenced=True,
         sourceLanguage="la" if lang == "lat" else "grc",
         targetLanguage=target,
@@ -112,84 +103,9 @@ def make(name, title, lang, target, data):
     def aliases(k):
         return lat[latin(k)] if lat else set(greek_aliases(k))
 
-    def score(a, k):
-        return 10 if a == k else 7 if strip(a) == strip(k) else 0
-
-    path = Path(name + ".zip")
-    with zipfile.ZipFile(
-        path.with_suffix(".tmp"), "w", compression=8, compresslevel=4
-    ) as z:
-        z.writestr("index.json", json.dumps(meta, ensure_ascii=False))
-        bank = []
-        num = 0
-
-        def flush():
-            nonlocal num
-            if bank:
-                num += 1
-                z.writestr(
-                    f"term_bank_{num}.json",
-                    json.dumps(bank, ensure_ascii=False, separators=(",", ":")),
-                )
-                bank.clear()
-
-        for seq, k in enumerate(keys, 1):
-            gloss = render(k, data[k], lang, mono)
-            for a in sorted(aliases(k)):
-                bank.append([a, "", "", "", score(a, k), gloss, seq, ""])
-                if len(bank) == 5000:
-                    flush()
-        flush()
-    tests = (
-        {"amāmus": "amo", "puellae": "puella", "hominum": "homo", "uerbum": "verbum"}
-        if lat
-        else {
-            "λόγον": "λόγος",
-            "λογον": "λόγος",
-            "ἀνθρώπων": "ἄνθρωπος",
-            "ανθρωπων": "ἄνθρωπος",
-            "ὕδατος": "ὕδωρ",
-            "λόγος": "λόγος",
-            "ἔρωτος": "ἔρως",
-        }
+    write_dictionary(
+        name, meta, keys, aliases, lambda k: render(k, data[k], lang, mono)
     )
-    total = 0
-    last = 0
-    remaining = set()
-    with zipfile.ZipFile(path.with_suffix(".tmp")) as z:
-        ic(json.loads(z.read("index.json")))
-        for f in z.namelist()[1:]:
-            sample = []
-            for row in json.loads(z.read(f)):
-                a, _, _, _, _, g, seq, _ = row
-                if seq != last:
-                    if last:
-                        assert not remaining, k
-                    assert seq == last + 1
-                    last = seq
-                    k = keys[seq - 1]
-                    expected = render(k, data[k], lang, mono)
-                    remaining = aliases(k)
-                    sample.append(row)
-                assert a.strip() and row == [
-                    a,
-                    "",
-                    "",
-                    "",
-                    score(a, k),
-                    expected,
-                    seq,
-                    "",
-                ]
-                remaining.remove(a)
-                if tests.get(a) == k:
-                    del tests[a]
-                total += 1
-            if sample:
-                tc(sample)
-    assert not remaining and last == len(keys) and not tests, tests
-    path.with_suffix(".tmp").replace(path)
-    print(name, len(keys), total, path.stat().st_size, flush=True)
 
 
 pairs = read("pairs.json")

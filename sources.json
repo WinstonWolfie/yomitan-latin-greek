@@ -34,25 +34,5 @@
   "term.schema": {
     "url": "https://raw.githubusercontent.com/yomidevs/yomitan/93f66dd291bf3ed82a8841ed3cc8bc12c7141f0b/ext/data/schemas/dictionary-term-bank-v3-schema.json",
     "sha256": "665904fcaac715a018a7df6b49d3ace08390d614a9da4f62222bce32c8030b87"
-  },
-  "2.txt": {
-    "url": "https://archive.org/download/forcellini2/2%20Forcellini_djvu.txt",
-    "sha256": "ff2ad349b8f9acb4a54f05d92fd727449a28e005ea228d912eb480bd1ff446ea"
-  },
-  "3.txt": {
-    "url": "https://archive.org/download/forcellini3/3%20Forcellini_djvu.txt",
-    "sha256": "44058fe7ed0284da28bb64bcc40a8b93c3884ab29115b8d4008e5d138d0b706d"
-  },
-  "4.txt": {
-    "url": "https://archive.org/download/forcellini4/4%20Forcellini_djvu.txt",
-    "sha256": "8720aa0c552dab5f061d54c1a1a158e83d77b4220190ecc0da676bb5dd86ccfd"
-  },
-  "5.txt": {
-    "url": "https://archive.org/download/5forcellini/5%20Forcellini_djvu.txt",
-    "sha256": "97d6102be7bc7ed0fe75d30e5958f61becb1947adf7f162389d27bbdb5081bc8"
-  },
-  "6.txt": {
-    "url": "https://archive.org/download/forcellini6/6%20Forcellini_djvu.txt",
-    "sha256": "3a5f9ebbc1689e1408892b2eb96197980b3c600f62af6ca30e68457047f03fbd"
   }
 }

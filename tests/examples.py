@@ -9,7 +9,10 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
 CASES = {
-    "la-la/Forcellini-Latinum": {"amāmus": "ĂMO", "hominum": "HŎMO"},
+    "la-la/Forcellini-Latinum": {
+        "amāmus": "Amore prosequor",
+        "hominum": "Animal rationis",
+    },
     "la-la/Forcellini-Exempla": {"amamus": "Verg. Ecl. 10.69"},
     "la-mul/Forcellini-Translationes": {"amavi": "φιλεῖν"},
     "la-grc/Latino-Graecum": {
@@ -29,10 +32,13 @@ CASES = {
 
 def check(name, count):
     path = DIST / (name + ".zip")
-    missing = CASES[name].copy()
+    head = None
+    aliases = set()
+    wanted = CASES[name]
+    hits = set()
     heads = {}
     pairs = set()
-    last = total = 0
+    total = 0
     with zipfile.ZipFile(path) as archive:
         index = json.loads(archive.read("index.json"))
         direction = index["sourceLanguage"] + "-" + index["targetLanguage"]
@@ -44,50 +50,75 @@ def check(name, count):
             *(f"term_bank_{i}.json" for i in range(1, len(files))),
         ], name
         for f in files[1:]:
-            # Reading each member to the end also checks its ZIP CRC.
             rows = json.loads(archive.read(f))
             assert rows, (name, f)
             total += len(rows)
             for form, reading, tags, rules, score, gloss, seq, extra in rows:
                 assert form and form.strip() == form and type(score) is int
                 assert not (reading or tags or rules or extra)
-                if seq != last:
-                    assert seq == last + 1, (name, f, seq)
-                    last = seq
+                assert len(gloss) == 1
+                if seq == -1:
+                    # Redirects immediately follow their canonical row, even across banks.
+                    assert (
+                        head is not None
+                        and gloss == [[head, []]]
+                        and form != head
+                        and form not in aliases
+                    ), (name, form, head)
+                    aliases.add(form)
+                else:
+                    assert seq == len(heads) + 1 and form not in heads
+                    head = form
                     aliases = set()
-                    assert len(gloss) == 1 and gloss[0]["type"] == "structured-content"
+                    assert gloss[0]["type"] == "structured-content"
                     contents = gloss[0]["content"]
-                    head, definition = contents[0].strip().split("\n", 1)
-                    assert head and definition.strip() and head not in heads, (
-                        name,
-                        head,
-                    )
-                    heads[head] = seq
-                    canonical = gloss
+                    definition = contents[0].strip()
+                    assert definition and not definition.startswith(head + "\n")
+                    heads[head] = definition
                     links = [
                         item["href"]
                         for item in contents
-                        if isinstance(item, dict) and item["tag"] == "a"
+                        if isinstance(item, dict) and item.get("tag") == "a"
                     ]
                     assert links and all(
-                        urlsplit(url).scheme == "https" and urlsplit(url).hostname
-                        for url in links
-                    ), (name, head)
+                        urlsplit(u).scheme == "https" and urlsplit(u).hostname
+                        for u in links
+                    )
+                    if "Forcellini-" in name:
+                        assert not re.search("Additament|Excerpta|OCR", str(gloss))
+                        assert links == [
+                            "https://www.lexica.linguax.com/forc2.php?searchedLG="
+                            + head
+                        ]
                     if direction in ("la-grc", "grc-la"):
                         for word in definition.split(", "):
                             pairs.add(
                                 (head, word) if direction == "la-grc" else (word, head)
                             )
-                assert canonical == gloss and form not in aliases, (name, seq, form)
-                aliases.add(form)
-                if form in missing and missing[form] in contents[0]:
-                    if "Forcellini-" in name and form.startswith("am"):
-                        assert (
-                            links[0]
-                            == "https://www.lexica.linguax.com/forc2.php?searchedLG=amo"
-                        )
-                    del missing[form]
-    assert not missing, (name, missing)
+                if form in wanted and wanted[form] in definition:
+                    hits.add(form)
+                if direction.startswith("la-") and form in ("vitae", "mortem"):
+                    assert (
+                        seq == -1 and head == {"vitae": "vita", "mortem": "mors"}[form]
+                    )
+                    hits.add(form)
+    assert wanted.keys() <= hits, (name, wanted.keys() - hits)
+    if direction.startswith("la-"):
+        assert {"vitae", "mortem"} <= hits
+    if direction == "la-mul":
+        for line in (
+            (ROOT / "data/forcellini/additions.txt").read_text("utf-8-sig").splitlines()
+        ):
+            lemma, _, it, fr, en, de, es, gr = line.split("|")
+            assert dict(row.split(". ", 1) for row in heads[lemma].splitlines()) == {
+                "Hisp": es,
+                "Angl": en,
+                "It": it,
+                "Fr": fr,
+                "Germ": de,
+                "Gr": gr,
+            }
+        assert "Angl. life" in heads["vita"] and "Hisp. muerte" in heads["mors"]
     assert len(heads) == count, (name, len(heads), count)
     print("OK", name, len(heads), total, flush=True)
     return pairs

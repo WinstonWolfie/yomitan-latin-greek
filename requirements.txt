@@ -1,3 +1,1 @@
 fastjsonschema==2.22.3
-RapidFuzz==4.0.1
-wordfreq==3.1.1

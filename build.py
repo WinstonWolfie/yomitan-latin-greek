@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -22,8 +23,6 @@ OUTPUTS = {
     "Hesychius": "grc-grc",
 }
 COMMON = {"macrons.txt", "words", "index.schema", "term.schema"}
-LATIN = {f"{i}.txt" for i in range(2, 7)}
-GREEK = set(SOURCES) - COMMON - LATIN
 
 
 def fetch(name):
@@ -66,6 +65,7 @@ def run(script, *args):
     subprocess.run(
         [sys.executable, "-X", "utf8", str(ROOT / "src" / script), *args],
         cwd=CACHE,
+        env={**os.environ, "PYTHONPATH": str(ROOT / "src")},
         check=True,
     )
 
@@ -92,18 +92,13 @@ def main():
         )
         return
     CACHE.mkdir(exist_ok=True)
-    names = (
-        COMMON
-        | (LATIN if target != "greek" else set())
-        | (GREEK if target != "latin" else set())
-    )
+    names = COMMON if target == "latin" else set(SOURCES)
     if not shutil.which("curl") and any(not (CACHE / n).exists() for n in names):
         parser.error("Install curl to download missing inputs.")
     with ThreadPoolExecutor(4) as pool:
         list(pool.map(fetch, sorted(names)))
     if target in ("all", "latin"):
-        for stage in ["extract", "sections", "figurative", "suite"]:
-            run(f"forcellini/{stage}.py")
+        run("forcellini/suite.py")
         publish_local(name for name in OUTPUTS if name.startswith("Forcellini-"))
     if target in ("all", "greek"):
         run("lexica/core.py")

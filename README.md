@@ -2,15 +2,15 @@
 
 Build six independent offline dictionaries for [Yomitan](https://yomitan.wiki/). Look up inflected Latin with or without macrons and Ancient Greek with or without diacritics. For example, *amāmus* finds *amo*, and both *λόγον* and *λογον* find *λόγος*.
 
-This repository contains the builders and editorial additions. The build downloads the source texts and produces ZIPs locally. The original Forcellini volumes cover the Latin dictionaries only.
+This repository contains the builders and editorial additions. The build downloads the source texts and produces ZIPs locally. The three Forcellini companions contain curated study notes and links to the full online lexicon.
 
 ## Choose a dictionary
 
 | Local file under `dist/` | Direction | Headwords | What appears in the popup |
 | --- | --- | ---: | --- |
-| `la-la/Forcellini-Latinum.zip` | Latin → Latin | 36,476 | Definitions, grammar and selected figurative uses |
-| `la-la/Forcellini-Exempla.zip` | Latin → Latin | 4,617 | Quotations with author and work references |
-| `la-mul/Forcellini-Translationes.zip` | Latin → multiple | 3,831 | Italian, French, English, Spanish, German and limited Ancient Greek |
+| `la-la/Forcellini-Latinum.zip` | Latin → Latin | 108 | Definitions, grammar and selected figurative uses |
+| `la-la/Forcellini-Exempla.zip` | Latin → Latin | 27 | Quotations with author and work references |
+| `la-mul/Forcellini-Translationes.zip` | Latin → multiple | 43 | Italian, French, English, Spanish, German and Ancient Greek |
 | `la-grc/Latino-Graecum.zip` | Latin → Ancient Greek | 7,891 | Greek equivalents of Latin words |
 | `grc-la/Graeco-Latinum.zip` | Ancient Greek → Latin | 17,478 | Latin equivalents of Greek words |
 | `grc-grc/Hesychius.zip` | Ancient Greek → Ancient Greek | 49,861 | Glosses of unusual words and senses |
@@ -36,13 +36,15 @@ The first build requires internet access and may take several minutes. The build
 | `python build.py fetch` | Download and verify all inputs without building |
 | `python build.py test` | Check all six ZIPs, README counts, example lookups and bilingual pair consistency |
 
-Run one build at a time because the builders share a cache. If a checksum differs, check the upstream file against the pinned version before changing the manifest. The build validates dictionary metadata and representative rows against Yomitan schemas and checks the generated lookup forms. The offline tests read every lookup row and check that the bilingual lists agree in both directions. They check link syntax without opening websites. They do not verify translation quality or browser import.
+Run one build at a time because the builders share a cache. If a checksum differs, check the upstream file against the pinned version before changing the manifest. The build validates dictionary metadata and every term bank against Yomitan schemas and checks the generated lookup forms. The offline tests read every lookup row and check that the bilingual lists agree in both directions. They check link syntax without opening websites. They do not verify translation quality or browser import.
 
 ## Import into Yomitan
 
-1. Open Yomitan settings and select the source language, Latin or Ancient Greek.
+1. Remove previous versions of these dictionaries before importing the replacements. Open Yomitan settings and select the source language, Latin or Ancient Greek.
 2. Open the dictionary manager and import the desired ZIPs without extracting them.
 3. Put Latinum or Hesychius first for monolingual reading. Disable the older *Forcellini · Excerpta Latina* if present to avoid duplicate definitions.
+
+Keep dictionary deinflection enabled. Each lemma has one entry per dictionary. Forms such as *vitae* and *mortem* point to *vita* and *mors*. A form can still lead to several distinct lemmas. Use grouped results to see contributions from different dictionaries together.
 
 Only external links require a connection. Forcellini entries link to the headword on [Forcellinus Electronicus Novus](https://www.lexica.linguax.com/forc2.php?searchedLG=amo), which may request browser verification.
 
@@ -50,9 +52,9 @@ Only external links require a connection. Forcellini entries link to the headwor
 
 ### Forcellini
 
-The Latin dictionaries use Internet Archive OCR of the *Lexicon totius Latinitatis* ([A–C](https://archive.org/details/forcellini2), [D–K](https://archive.org/details/forcellini3), [L–Q](https://archive.org/details/forcellini4), [R–S](https://archive.org/details/5forcellini), [T–Z](https://archive.org/details/forcellini6)) and [Forcellini headwords](https://github.com/nkprasad12/forcellini-words).
+These are editorial learning aids. All automatically extracted scan passages have been removed. Latinum includes 102 [short definitions](data/forcellini/glosses.txt) and 17 [figurative senses](data/forcellini/figurative.txt), six of which are standalone. Exempla covers 27 headwords with [classical citations](data/forcellini/citations.txt). Translationes covers 43 headwords with [six translations each](data/forcellini/additions.txt), stored after the lemma and grammar in Italian, French, English, German, Spanish and Ancient Greek order.
 
-*Excerpta · OCR* marks automatically selected fragments. Expect occasional spelling errors, incomplete senses, incorrect citations and passages assigned to the wrong lemma. *Additamentum* and *Additamenta* mark editorial additions, including 43 Greek equivalents. *Translate* identifies figurative uses. Grammar and related-word notes combine morphology, scan fragments and editorial work.
+The link at the bottom of each entry uses [Forcellini headword quantities](https://github.com/nkprasad12/forcellini-words) where available. *Translate* introduces a figurative sense.
 
 ### Latin ↔ Ancient Greek
 
@@ -74,4 +76,4 @@ The repository excludes third-party downloads, generated data and ZIPs. Review e
 
 ## Contributing corrections
 
-Include the lookup form, displayed headword, dictionary name and supporting passage. Edit the [Latin additions](data/forcellini/) or [Greek and bilingual additions](data/lexica/) for individual corrections. For systematic extraction issues see [the OCR pipeline](src/forcellini/) and [the Greek and bilingual builders](src/lexica/). Rebuild the affected dictionaries and run the [lookup tests](tests/examples.py) with all six ZIPs present.
+Include the lookup form, displayed headword, dictionary name and supporting passage. Edit the [Latin additions](data/forcellini/) or [Greek and bilingual additions](data/lexica/) for individual corrections. For systematic extraction issues see [the Latin builder](src/forcellini/) and [the Greek and bilingual builders](src/lexica/). Rebuild the affected dictionaries and run the [lookup tests](tests/examples.py) with all six ZIPs present.
