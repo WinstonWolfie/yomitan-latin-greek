@@ -19,7 +19,7 @@ Counts exclude alternate spellings and inflections. Removing accents can merge d
 
 ## Build
 
-Use Python 3.14 and curl. Run these commands from the repository root, preferably in a virtual environment.
+Use Python 3.14 and curl 7.71 or later. Run these commands from the repository root, preferably in a virtual environment.
 
 ```sh
 python -m pip install -r requirements.txt
@@ -27,7 +27,7 @@ python build.py all
 python build.py test
 ```
 
-The first build requires internet access and may take several minutes. The builder verifies every download against [sources.json](sources.json). Later builds reuse the local `.cache/` directory. No neighboring repositories are required.
+The first build requires internet access and may take several minutes. The builder verifies every download against [sources.json](sources.json). Interrupted transfers are retried. If a download still fails, rerun the same command. Later builds reuse the local `.cache/` directory. No neighboring repositories are required.
 
 | Command | Result |
 | --- | --- |
