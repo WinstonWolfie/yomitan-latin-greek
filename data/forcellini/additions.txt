@@ -1,0 +1,43 @@
+amo|amāre, amāvī, amātum · v. tr.|amare|aimer|love|lieben|amar|φιλεῖν
+amor|amōris · m. · ab amo|amore|amour|love|Liebe|amor|ἔρως
+aqua|aquae · f.|acqua|eau|water|Wasser|agua|ὕδωρ
+bellum|bellī · n. · olim duellum · contr. pax|guerra|guerre|war|Krieg|guerra|πόλεμος
+pax|pācis · f. · contr. bellum|pace|paix|peace|Frieden|paz|εἰρήνη
+puella|puellae · f. · a puer|fanciulla|jeune fille|girl|Mädchen|muchacha|κόρη
+puer|puerī · m.|ragazzo|garçon|boy|Junge|niño|παῖς
+homo|hominis · m., f.|essere umano|être humain|human being|Mensch|ser humano|ἄνθρωπος
+vir|virī · m.|uomo|homme|man|Mann|varón|ἀνήρ
+mulier|mulieris · f.|donna|femme|woman|Frau|mujer|γυνή
+vita|vītae · f. · a vivo · contr. mors|vita|vie|life|Leben|vida|βίος
+mors|mortis · f. · contr. vita|morte|mort|death|Tod|muerte|θάνατος
+laudo|laudāre, laudāvī, laudātum · a laus|lodare|louer|praise|loben|alabar|ἐπαινεῖν
+video|vidēre, vīdī, vīsum · syn. cerno|vedere|voir|see|sehen|ver|ὁρᾶν
+audio|audīre, audīvī, audītum|udire|entendre|hear|hören|oír|ἀκούειν
+sum|esse, fuī, futūrus|essere|être|be|sein|ser, estar|εἶναι
+bonus|bona, bonum · contr. malus|buono|bon|good|gut|bueno|ἀγαθός
+malus|mala, malum · contr. bonus|cattivo|mauvais|bad|schlecht|malo|κακός
+magnus|magna, magnum · contr. parvus|grande|grand|great, large|groß|grande|μέγας
+parvus|parva, parvum · contr. magnus|piccolo|petit|small|klein|pequeño|μικρός
+urbs|urbis · f.|città|ville|city|Stadt|ciudad|πόλις
+terra|terrae · f.|terra|terre|earth|Erde|tierra|γῆ
+mare|maris · n.|mare|mer|sea|Meer|mar|θάλασσα
+canis|canis · m., f.|cane|chien|dog|Hund|perro|κύων
+equus|equī · m.|cavallo|cheval|horse|Pferd|caballo|ἵππος
+rex|rēgis · m. · a rego|re|roi|king|König|rey|βασιλεύς
+sapientia|sapientiae · f. · a sapiens|sapienza|sagesse|wisdom|Weisheit|sabiduría|σοφία
+amicitia|amīcitiae · f. · ab amicus|amicizia|amitié|friendship|Freundschaft|amistad|φιλία
+amicus|amīcī · m. · contr. inimicus|amico|ami|friend|Freund|amigo|φίλος
+verbum|verbī · n.|parola|mot|word|Wort|palabra|ῥῆμα
+tempus|temporis · n.|tempo|temps|time|Zeit|tiempo|χρόνος
+dies|diēī · m., f.|giorno|jour|day|Tag|día|ἡμέρα
+nox|noctis · f.|notte|nuit|night|Nacht|noche|νύξ
+lux|lūcis · f.|luce|lumière|light|Licht|luz|φῶς
+sol|sōlis · m.|sole|soleil|sun|Sonne|sol|ἥλιος
+deus|deī · m.|dio|dieu|god|Gott|dios|θεός
+pater|patris · m.|padre|père|father|Vater|padre|πατήρ
+mater|mātris · f.|madre|mère|mother|Mutter|madre|μήτηρ
+liber|lĭbrī · m. / lībera, līberum · adi.|libro / libero|livre / libre|book / free|Buch / frei|libro / libre|βιβλίον / ἐλεύθερος
+lego|legere, lēgī, lēctum|leggere, scegliere|lire, choisir|read, choose|lesen, wählen|leer, escoger|ἀναγιγνώσκειν
+scribo|scrībere, scrīpsī, scrīptum|scrivere|écrire|write|schreiben|escribir|γράφειν
+arma|armōrum · n. pl.|armi|armes|weapons|Waffen|armas|ὅπλα
+res|reī · f.|cosa|chose|thing|Sache|cosa|πρᾶγμα

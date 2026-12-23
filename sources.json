@@ -1,0 +1,58 @@
+{
+  "dict.txt": {
+    "url": "https://raw.githubusercontent.com/nikita-moor/latin-dictionary/23e9f8e26e7de55ecd251f03c61d7a320255b2af/LopezPozo1997/diccionario.txt",
+    "sha256": "74a874f7d3eb1512a173c6f82b8165046f35af4c4b7114def3607f4b3d43dfba"
+  },
+  "grc.js": {
+    "url": "https://raw.githubusercontent.com/latin-dict/Schrevel1831/e85b88b4b4ef03e51c5bba8c80a8a9ebdec99d6b/index-grc.js",
+    "sha256": "2be3482c526eb6ffc06cd5296be9b1a08b2a7d12892a96f4b090747abf2e5a58"
+  },
+  "lat.js": {
+    "url": "https://raw.githubusercontent.com/latin-dict/Schrevel1831/e85b88b4b4ef03e51c5bba8c80a8a9ebdec99d6b/index-lat.js",
+    "sha256": "a67b8a62c5b72f963bbd13cb50d1f031824a54e9fe53b2edc7fda1ba30af1909"
+  },
+  "analyses.txt": {
+    "url": "https://raw.githubusercontent.com/PhVerkerk/Eulexis_off_line/0da9fba1123ea991401abfb49ea0631ea3958879/Eulexis_data/analyses_gr.txt",
+    "sha256": "69ad918d2d3599c966badd7d03906f601621d1838971895176747f43c49588dc"
+  },
+  "lexicon.js": {
+    "url": "https://raw.githubusercontent.com/dmhruprecht/hesychius/3fc821155c87600fb06b894aed23a1c5b90183d5/docs/lexicon.js",
+    "sha256": "8b20a397459882814957fc289d97ccf1d3755666730041189ab41c9a47f9fd9c"
+  },
+  "macrons.txt": {
+    "url": "https://raw.githubusercontent.com/Alatius/latin-macronizer/81f95a10a46f394e43e0e45ab445c1e0fa2c06b5/latin_macronizer/macrons.txt",
+    "sha256": "b22950c26ad203f03fafc07e94db6f24d70843f025f2572f0b2e141da0957e63"
+  },
+  "words": {
+    "url": "https://raw.githubusercontent.com/nkprasad12/forcellini-words/e8dd96ad990a23f7f08fd964af97f38345d47c36/forcellini.txt",
+    "sha256": "9f524254d2e88bd98d5b0f58f711c6dbd3d3a8d4ae550cd357dfac4a0e0bff86"
+  },
+  "index.schema": {
+    "url": "https://raw.githubusercontent.com/yomidevs/yomitan/93f66dd291bf3ed82a8841ed3cc8bc12c7141f0b/ext/data/schemas/dictionary-index-schema.json",
+    "sha256": "dde43ca9ef1580ab638f49bb13bd7d5c55646afd655ff99cf429492598feb69b"
+  },
+  "term.schema": {
+    "url": "https://raw.githubusercontent.com/yomidevs/yomitan/93f66dd291bf3ed82a8841ed3cc8bc12c7141f0b/ext/data/schemas/dictionary-term-bank-v3-schema.json",
+    "sha256": "665904fcaac715a018a7df6b49d3ace08390d614a9da4f62222bce32c8030b87"
+  },
+  "2.txt": {
+    "url": "https://archive.org/download/forcellini2/2%20Forcellini_djvu.txt",
+    "sha256": "ff2ad349b8f9acb4a54f05d92fd727449a28e005ea228d912eb480bd1ff446ea"
+  },
+  "3.txt": {
+    "url": "https://archive.org/download/forcellini3/3%20Forcellini_djvu.txt",
+    "sha256": "44058fe7ed0284da28bb64bcc40a8b93c3884ab29115b8d4008e5d138d0b706d"
+  },
+  "4.txt": {
+    "url": "https://archive.org/download/forcellini4/4%20Forcellini_djvu.txt",
+    "sha256": "8720aa0c552dab5f061d54c1a1a158e83d77b4220190ecc0da676bb5dd86ccfd"
+  },
+  "5.txt": {
+    "url": "https://archive.org/download/5forcellini/5%20Forcellini_djvu.txt",
+    "sha256": "97d6102be7bc7ed0fe75d30e5958f61becb1947adf7f162389d27bbdb5081bc8"
+  },
+  "6.txt": {
+    "url": "https://archive.org/download/forcellini6/6%20Forcellini_djvu.txt",
+    "sha256": "3a5f9ebbc1689e1408892b2eb96197980b3c600f62af6ca30e68457047f03fbd"
+  }
+}

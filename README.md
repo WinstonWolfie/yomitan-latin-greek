@@ -1,0 +1,77 @@
+# Latin and Ancient Greek dictionaries for Yomitan
+
+Build six independent offline dictionaries for [Yomitan](https://yomitan.wiki/). Look up inflected Latin with or without macrons and Ancient Greek with or without diacritics. For example, *amāmus* finds *amo*, and both *λόγον* and *λογον* find *λόγος*.
+
+This repository contains the builders and editorial additions. The build downloads the source texts and produces ZIPs locally. The original Forcellini volumes cover the Latin dictionaries only.
+
+## Choose a dictionary
+
+| Local file under `dist/` | Direction | Headwords | What appears in the popup |
+| --- | --- | ---: | --- |
+| `la-la/Forcellini-Latinum.zip` | Latin → Latin | 36,476 | Definitions, grammar and selected figurative uses |
+| `la-la/Forcellini-Exempla.zip` | Latin → Latin | 4,617 | Quotations with author and work references |
+| `la-mul/Forcellini-Translationes.zip` | Latin → multiple | 3,831 | Italian, French, English, Spanish, German and limited Ancient Greek |
+| `la-grc/Latino-Graecum.zip` | Latin → Ancient Greek | 7,891 | Greek equivalents of Latin words |
+| `grc-la/Graeco-Latinum.zip` | Ancient Greek → Latin | 17,478 | Latin equivalents of Greek words |
+| `grc-grc/Hesychius.zip` | Ancient Greek → Ancient Greek | 49,861 | Glosses of unusual words and senses |
+
+Counts exclude alternate spellings and inflections. Removing accents can merge distinct words, so check the accented heading before choosing a sense.
+
+## Build
+
+Use Python 3.14 and curl. Run these commands from the repository root, preferably in a virtual environment.
+
+```sh
+python -m pip install -r requirements.txt
+python build.py all
+python build.py test
+```
+
+The first build requires internet access and may take several minutes. The builder verifies every download against [sources.json](sources.json). Later builds reuse the local `.cache/` directory. No neighboring repositories are required.
+
+| Command | Result |
+| --- | --- |
+| `python build.py latin` | Build the three Forcellini dictionaries |
+| `python build.py greek` | Build both bilingual dictionaries and Hesychius |
+| `python build.py fetch` | Download and verify all inputs without building |
+| `python build.py test` | Check all six existing ZIPs, language directions, example lookups and link targets |
+
+Run one build at a time because the builders share a cache. If a checksum differs, check the upstream file against the pinned version before changing the manifest. The build validates dictionary metadata and representative rows against Yomitan schemas and checks the generated lookup forms. Tests run outside the browser.
+
+## Import into Yomitan
+
+1. Open Yomitan settings and select the source language, Latin or Ancient Greek.
+2. Open the dictionary manager and import the desired ZIPs without extracting them.
+3. Put Latinum or Hesychius first for monolingual reading. Disable the older *Forcellini · Excerpta Latina* if present to avoid duplicate definitions.
+
+Only external links require a connection. Forcellini entries link to the headword on [Forcellinus Electronicus Novus](https://www.lexica.linguax.com/forc2.php?searchedLG=amo), which may request browser verification.
+
+## Sources and limitations
+
+### Forcellini
+
+The Latin dictionaries use Internet Archive OCR of the *Lexicon totius Latinitatis* ([A–C](https://archive.org/details/forcellini2), [D–K](https://archive.org/details/forcellini3), [L–Q](https://archive.org/details/forcellini4), [R–S](https://archive.org/details/5forcellini), [T–Z](https://archive.org/details/forcellini6)) and [Forcellini headwords](https://github.com/nkprasad12/forcellini-words).
+
+*Excerpta · OCR* marks automatically selected fragments. Expect occasional spelling errors, incomplete senses, incorrect citations and passages assigned to the wrong lemma. *Additamentum* and *Additamenta* mark editorial additions, including 43 Greek equivalents. *Translate* identifies figurative uses. Grammar and related-word notes combine morphology, scan fragments and editorial work.
+
+### Latin ↔ Ancient Greek
+
+These experimental lists pair words through shared Spanish entries in [Francisco López Pozo’s 1997 trilingual dictionary](https://github.com/nikita-moor/latin-dictionary/tree/master/LopezPozo1997). Two words can share a Spanish translation while differing in sense. Accent reconstruction and parsing of the PDF conversion can also introduce errors. [109 editorial entries](data/lexica/core.tsv) replace selected automatic pairs in both directions.
+
+Logeion links open a lemma search. *Schrevel 1831 ≈* opens an approximate scan using the [Schrevel page indexes](https://github.com/latin-dict/Schrevel1831). The page may lack the word. Neither bilingual archive transcribes Schrevel or Hederich.
+
+### Hesychius
+
+*Ἡσύχιος* marks the original glosses, including manuscript sigla. *Προσθήκη* marks [25 editorial explanations](data/lexica/supplement.txt). Hesychius often explains an uncommon sense of an otherwise familiar word.
+
+The [Greek Wikisource contributors’ Γλῶσσαι](https://el.wikisource.org/wiki/Γλώσσαι) text comes via [dmhruprecht/hesychius](https://github.com/dmhruprecht/hesychius). The adapted text retains [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The builder normalizes headings, groups duplicate entries and skips empty records.
+
+### Morphology and distribution
+
+Inflections come from [Alatius/latin-macronizer](https://github.com/Alatius/latin-macronizer) and [Eulexis](https://github.com/PhVerkerk/Eulexis_off_line). The builders use [Yomitan schemas](https://github.com/yomidevs/yomitan/tree/master/ext/data/schemas).
+
+The repository excludes third-party downloads, generated data and ZIPs. Review each source’s terms before distributing compiled dictionaries, especially the uncertain rights to the López Pozo conversion. The GitHub workflow builds and checks the files without publishing them.
+
+## Contributing corrections
+
+Include the lookup form, displayed headword, dictionary name and supporting passage. Edit the [Latin additions](data/forcellini/) or [Greek and bilingual additions](data/lexica/) for individual corrections. For systematic extraction issues see [the OCR pipeline](src/forcellini/) and [the Greek and bilingual builders](src/lexica/). Rebuild the affected dictionaries and run the [lookup tests](tests/examples.py) with all six ZIPs present.

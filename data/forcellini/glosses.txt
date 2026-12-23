@@ -1,0 +1,102 @@
+a Ab, praepositio cum ablativo, originem vel separationem indicat.
+ab Praepositio cum ablativo, originem, separationem vel auctorem indicat.
+ad Praepositio cum accusativo, motum versus aliquem locum vel finem indicat.
+et Coniunctio copulativa. Etiam, quoque.
+in Cum ablativo locum ubi quis est, cum accusativo locum quo quis tendit indicat.
+de Praepositio cum ablativo. Ex, a. Etiam rem de qua agitur indicat.
+ex E loco interiore foras. Originem quoque indicat.
+e Vide EX.
+cum Praepositio societatem indicans. Ut coniunctio tempus vel causam significat.
+sed Coniunctio adversativa, at, verum.
+non Particula negandi.
+ut Quo modo, sicut. Etiam finem vel eventum indicat.
+si Coniunctio qua condicio proponitur.
+qui Pronomen relativum, quod ad personam vel rem refertur.
+quis Pronomen quo de persona quaerimus. Indefinite, aliquis.
+quod Pronomen neutrum. Ut coniunctio, quia, quoniam.
+ego Pronomen primae personae, quo is qui loquitur se ipsum significat.
+tu Pronomen secundae personae, quo eum appellamus quem alloquimur.
+is Pronomen quo persona vel res iam commemorata demonstratur.
+hic Pronomen demonstrativum rei propinquae. Adverbium, hoc loco.
+ille Pronomen demonstrativum rei remotioris.
+sum Esse, exsistere. Verbum quo praedicatum cum subiecto coniungitur.
+amo Amore prosequor, diligo, carum habeo.
+amor Affectus animi quo aliquem vel aliquid diligimus.
+aqua Liquor qui in fontibus, fluminibus, lacubus marique reperitur.
+bonus Qui bonitate praeditus est, probus, utilis.
+malus Qui bonitati contrarius est, improbus, noxius. Mālus etiam arbor quae mala fert.
+homo Animal rationis particeps. De utroque sexu dicitur.
+vir Homo masculini sexus, praesertim adultus. Etiam maritus.
+femina Quae sexus est muliebris.
+mulier Femina adulta. Etiam uxor.
+puella Femina in tenera aetate, parva filia.
+puer Mas tenerae aetatis. Etiam filius vel servus.
+puellula Parva puella.
+pater Qui filium vel filiam genuit.
+mater Quae peperit.
+filius Qui ex aliquo natus est, respectu parentum.
+filia Quae ex aliquo nata est, respectu parentum.
+canis Animal quadrupes, domus custos et venationis comes.
+equus Animal quadrupes quo ad equitandum et vehendum utimur.
+rex Qui summum imperium civitatis aut gentis obtinet.
+regina Quae regnat, vel regis uxor.
+bellum Certamen armis inter populos vel exercitus gestum.
+pax Status quietis et concordiae, bello contrarius.
+arma Instrumenta quibus pugnamus aut nos defendimus.
+liber Lĭber, libri, volumen scriptum. Līber, libera, liberum, qui servus non est. Līber etiam Bacchus.
+vita Actus vivendi, animae corporisque coniunctio. Etiam tempus quo vivimus.
+mors Finis vitae, animae a corpore discessus.
+vivo Vita fruor, in vita sum.
+video Oculis percipio, cerno. Etiam mente intellego.
+venio Ad aliquem locum me confero, advenio.
+vinco Supero, victor evado.
+verbum Vox qua aliquid significatur. Apud grammaticos pars orationis quae tempora habet.
+terra Pars mundi quam incolimus. Etiam humus, ager, regio.
+deus Numen divinum.
+res Quidquid est aut cogitari potest. Etiam negotium, causa, factum.
+dies Tempus ab ortu solis ad occasum. Etiam spatium horarum quattuor et viginti.
+nox Tempus ab occasu solis ad ortum.
+tempus Spatium quo res geruntur. Etiam occasio.
+domus Aedificium in quo habitamus. Etiam familia.
+urbs Locus aedificiis frequens et moenibus cinctus.
+roma Urbs Italiae ad Tiberim sita, caput imperii Romani.
+romanus Ad Romam vel ad populum Romanum pertinens.
+lingua Membrum oris quo loquimur. Etiam sermo alicuius gentis.
+latinus Ad Latium pertinens. Etiam ad sermonem Romanorum pertinens.
+lego Colligo, eligo. Etiam litteras oculis percurro atque intellego.
+scribo Litteras duco, aliquid litteris mando.
+dico Verbis exprimo, loquor, narro.
+facio Ago, conficio, efficio.
+ago Impello, duco. Etiam gero, facio.
+do Trado, praebeo, concedo.
+fero Porto, veho. Etiam patior, sustineo.
+eo Gradior, proficiscor, me confero.
+habeo Teneo, possideo. Etiam existimo.
+possum Potestatem vel facultatem habeo.
+volo Velle, cupere, optare. Volare, alis per aerem ferri.
+scio Cognitum habeo, intellego.
+magnus Qui mensura, numero aut dignitate excedit.
+parvus Exiguus, magnitudinis exiguae.
+omnis Totus, universus. Plurali numero, cuncti.
+amicus Qui amat et bene vult.
+salve Formula qua salutem alicui precamur.
+recreo Vires restituo, reficio, animum relevo.
+sapientia Scientia rerum divinarum atque humanarum, prudentia.
+sapio Saporem habeo. Etiam intellego, prudens sum.
+audio Auribus percipio. Etiam ausculto, oboedio.
+amicitia Consensio voluntatum ex benevolentia mutua.
+philosophia Amor et studium sapientiae.
+lux Quod facit ut oculis res cernamus. Etiam dies.
+sol Sidus quod terram luce et calore illustrat.
+luna Sidus quod terram noctu lumine a sole accepto illustrat.
+caelum Spatium supra terram in quo sidera apparent.
+mare Magna aquarum salsarum copia quae terras circumdat.
+ignis Quod ardet, lucet et calefacit.
+animus Quo sentimus, cogitamus, volumus. Etiam mens, consilium, fortitudo.
+anima Spiritus quo vivimus. Etiam vita.
+cor Membrum corporis in pectore situm. Translate, animus.
+manus Pars corporis ab extremo brachio ad digitos. Etiam multitudo armata.
+caput Pars summa corporis. Etiam initium, princeps, summa rei.
+virtus Animi praestantia, fortitudo, probitas.
+libertas Condicio eius qui liber est, servituti contraria.
+iustitia Voluntas ius suum cuique tribuendi.
