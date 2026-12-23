@@ -15,14 +15,10 @@ CACHE = ROOT / ".cache"
 DIST = ROOT / "dist"
 SOURCES = json.loads((ROOT / "sources.json").read_text("utf8"))
 OUTPUTS = {
-    "Forcellini-Latinum": "la-la",
-    "Forcellini-Exempla": "la-la",
-    "Forcellini-Translationes": "la-mul",
     "Latino-Graecum": "la-grc",
     "Graeco-Latinum": "grc-la",
     "Hesychius": "grc-grc",
 }
-COMMON = {"macrons.txt", "words", "index.schema", "term.schema"}
 
 
 def fetch(name):
@@ -81,7 +77,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "target",
-        choices=["all", "latin", "greek", "fetch", "test"],
+        choices=["all", "greek", "fetch", "test"],
         default="all",
         nargs="?",
     )
@@ -92,19 +88,16 @@ def main():
         )
         return
     CACHE.mkdir(exist_ok=True)
-    names = COMMON if target == "latin" else set(SOURCES)
+    names = set(SOURCES)
     if not shutil.which("curl") and any(not (CACHE / n).exists() for n in names):
         parser.error("Install curl to download missing inputs.")
     with ThreadPoolExecutor(4) as pool:
         list(pool.map(fetch, sorted(names)))
-    if target in ("all", "latin"):
-        run("forcellini/suite.py")
-        publish_local(name for name in OUTPUTS if name.startswith("Forcellini-"))
     if target in ("all", "greek"):
         run("lexica/core.py")
         run("lexica/align.py")
         run("lexica/build.py", "la", "grc", "mono")
-        publish_local(name for name in OUTPUTS if not name.startswith("Forcellini-"))
+        publish_local(OUTPUTS)
 
 
 if __name__ == "__main__":

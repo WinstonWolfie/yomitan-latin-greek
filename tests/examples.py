@@ -1,4 +1,4 @@
-"""Check the six local Yomitan ZIPs without network access."""
+"""Check the three local Yomitan ZIPs without network access."""
 
 import json
 import re
@@ -10,12 +10,6 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
 CASES = {
-    "la-la/Forcellini-Latinum": {
-        "amāmus": "Amore prosequor",
-        "hominum": "Animal rationis",
-    },
-    "la-la/Forcellini-Exempla": {"amamus": "Verg. Ecl. 10.69"},
-    "la-mul/Forcellini-Translationes": {"amavi": "φιλεῖν"},
     "la-grc/Latino-Graecum": {
         "amāmus": "φιλέω",
         "puellae": "κόρη",
@@ -38,7 +32,6 @@ def check(name, count):
     wanted = CASES[name]
     hits = set()
     heads = {}
-    greek_suite = "grc" in name
     returned = {}
     forms_for_gloss = set()
     homographs = {"ὅρος", "ὄρος", "ὀρός"}
@@ -91,25 +84,18 @@ def check(name, count):
                         urlsplit(u).scheme == "https" and urlsplit(u).hostname
                         for u in links
                     )
-                    if "Forcellini-" in name:
-                        assert not re.search("Additament|Excerpta|OCR", str(gloss))
-                        assert links == [
-                            "https://www.lexica.linguax.com/forc2.php?searchedLG="
-                            + head
-                        ]
                     if direction in ("la-grc", "grc-la"):
                         for word in definition.split(", "):
                             pairs.add(
                                 (head, word) if direction == "la-grc" else (word, head)
                             )
-                if greek_suite:
-                    # Do not repeat the same gloss for a form via variant lemmas.
-                    if seq != -1:
-                        forms_for_gloss = returned.setdefault(definition, set())
-                    assert form not in forms_for_gloss, (name, form, head)
-                    forms_for_gloss.add(form)
-                    if form in targets:
-                        targets[form].add(head)
+                # Do not repeat the same gloss for a form via variant lemmas.
+                if seq != -1:
+                    forms_for_gloss = returned.setdefault(definition, set())
+                assert form not in forms_for_gloss, (name, form, head)
+                forms_for_gloss.add(form)
+                if form in targets:
+                    targets[form].add(head)
                 if form in wanted and wanted[form] in definition:
                     hits.add(form)
                 if direction.startswith("la-") and form in ("vitae", "mortem"):
@@ -143,20 +129,6 @@ def check(name, count):
                 head,
                 body,
             )
-    if direction == "la-mul":
-        for line in (
-            (ROOT / "data/forcellini/additions.txt").read_text("utf-8-sig").splitlines()
-        ):
-            lemma, _, it, fr, en, de, es, gr = line.split("|")
-            assert dict(row.split(". ", 1) for row in heads[lemma].splitlines()) == {
-                "Hisp": es,
-                "Angl": en,
-                "It": it,
-                "Fr": fr,
-                "Germ": de,
-                "Gr": gr,
-            }
-        assert "Angl. life" in heads["vita"] and "Hisp. muerte" in heads["mors"]
     assert len(heads) == count, (name, len(heads), count)
     print("OK", name, len(heads), total, flush=True)
     return pairs
