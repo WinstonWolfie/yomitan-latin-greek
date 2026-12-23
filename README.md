@@ -34,9 +34,9 @@ The first build requires internet access and may take several minutes. The build
 | `python build.py latin` | Build the three Forcellini dictionaries |
 | `python build.py greek` | Build both bilingual dictionaries and Hesychius |
 | `python build.py fetch` | Download and verify all inputs without building |
-| `python build.py test` | Check all six existing ZIPs, language directions, example lookups and link targets |
+| `python build.py test` | Check all six ZIPs, README counts, example lookups and bilingual pair consistency |
 
-Run one build at a time because the builders share a cache. If a checksum differs, check the upstream file against the pinned version before changing the manifest. The build validates dictionary metadata and representative rows against Yomitan schemas and checks the generated lookup forms. Tests run outside the browser.
+Run one build at a time because the builders share a cache. If a checksum differs, check the upstream file against the pinned version before changing the manifest. The build validates dictionary metadata and representative rows against Yomitan schemas and checks the generated lookup forms. The offline tests read every lookup row and check that the bilingual lists agree in both directions. They check link syntax without opening websites. They do not verify translation quality or browser import.
 
 ## Import into Yomitan
 

@@ -155,6 +155,7 @@ def make(name, title, lang, target, data):
     )
     total = 0
     last = 0
+    remaining = set()
     with zipfile.ZipFile(path.with_suffix(".tmp")) as z:
         ic(json.loads(z.read("index.json")))
         for f in z.namelist()[1:]:
