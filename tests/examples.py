@@ -2,6 +2,7 @@
 
 import json
 import re
+import sys
 import zipfile
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -26,7 +27,7 @@ CASES = {
         "ανθρωπων": "homo",
         "ὕδατος": "aqua",
     },
-    "grc-grc/Hesychius": {"λόγον": "Ἡσύχιος", "ἔρωτος": "πόθος", "ἀνθρώπων": "ζῷον"},
+    "grc-grc/Hesychius": {"λόγον": "ὑπόθεσις", "ἔρωτος": "πόθος", "ἀνθρώπων": "ζῷον"},
 }
 
 
@@ -37,6 +38,12 @@ def check(name, count):
     wanted = CASES[name]
     hits = set()
     heads = {}
+    greek_suite = "grc" in name
+    returned = {}
+    forms_for_gloss = set()
+    homographs = {"ὅρος", "ὄρος", "ὀρός"}
+    targets = {k: set() for k in homographs | {"ορος", "ειμι", "εἶμι", "εἰμί"}}
+
     pairs = set()
     total = 0
     with zipfile.ZipFile(path) as archive:
@@ -95,6 +102,14 @@ def check(name, count):
                             pairs.add(
                                 (head, word) if direction == "la-grc" else (word, head)
                             )
+                if greek_suite:
+                    # Do not repeat the same gloss for a form via variant lemmas.
+                    if seq != -1:
+                        forms_for_gloss = returned.setdefault(definition, set())
+                    assert form not in forms_for_gloss, (name, form, head)
+                    forms_for_gloss.add(form)
+                    if form in targets:
+                        targets[form].add(head)
                 if form in wanted and wanted[form] in definition:
                     hits.add(form)
                 if direction.startswith("la-") and form in ("vitae", "mortem"):
@@ -105,6 +120,29 @@ def check(name, count):
     assert wanted.keys() <= hits, (name, wanted.keys() - hits)
     if direction.startswith("la-"):
         assert {"vitae", "mortem"} <= hits
+    if direction.startswith("grc-"):
+        assert targets["ορος"] == homographs, targets
+        for word in homographs:
+            assert targets[word] == {word}, targets
+    if direction == "grc-la":
+        assert set(heads["ὅρος"].split(", ")) == {"finis", "limes", "terminus"}
+        assert heads["ὄρος"] == "mons" and heads["ὀρός"] == "serum lactis"
+        assert {"donum", "palmus"} <= set(heads["δῶρον"].split(", "))
+        assert {"εἰμί", "εἶμι"} <= targets["ειμι"]
+        assert heads["εἰμί"] == "sum" and heads["εἶμι"] == "eo"
+    if direction == "grc-grc":
+        assert not {"αὐλὰ πανδέκτης", "βάναυσοι τέχναι", "γάδου ἀΐδων"} & heads.keys()
+        assert heads["ἀντολαί"] == "γενέσεις"
+        assert "(Ar. fr. 102)" in heads["γλίχει"]
+        assert "πόθος. ἀγάπη. φιλία" in heads["ἔρως"]
+        assert "ὑπόθεσις q" not in heads["λόγος"]
+        for head, body in heads.items():
+            assert not any(ord(c) < 32 and c != "\n" for c in body), (head, body)
+            assert not re.search(r"Προσθήκη ·|Ἡσύχιος ·|†|…|\.{2,}", body), (head, body)
+            assert re.search("[α-ωά-ώἀ-῾]", re.sub(r"\([^()]*\)", "", body).lower()), (
+                head,
+                body,
+            )
     if direction == "la-mul":
         for line in (
             (ROOT / "data/forcellini/additions.txt").read_text("utf-8-sig").splitlines()
@@ -124,9 +162,33 @@ def check(name, count):
     return pairs
 
 
+def check_greek_source():
+    # Check the parser independently of the editorial overrides.
+    sys.path.insert(0, str(ROOT / "src" / "lexica"))
+    from cleanup import clean_gloss, match_lemma
+
+    variants = {"οροσ": ["ὅρος", "ὄρος", "ὀρός"]}
+    for lemma in variants["οροσ"]:
+        assert match_lemma(lemma, variants) == lemma
+    assert match_lemma("ορος", variants) is None
+    assert match_lemma("`óρος", variants) == "ὅρος"
+    assert match_lemma("´óρος", variants) == "ὄρος"
+    assert match_lemma("-εος", {"εοσ": ["ἑός"]}) is None
+    assert clean_gloss("... (Corinn. fr. 17)") == ""
+    assert clean_gloss("πόθος AS. ἀγάπη. φιλία") == "πόθος. ἀγάπη. φιλία"
+    assert clean_gloss("ἥλιον (p) †Κρῆτες") == ""
+    assert (
+        clean_gloss("ὀφθαλμός. r. s ὅρασις (Eur. Med. 187)")
+        == "ὀφθαλμός. ὅρασις (Eur. Med. 187)"
+    )
+    assert clean_gloss("γενέσεις. †λείπει") == "γενέσεις"
+    assert clean_gloss("ἐπιθυμεῖς (Ar. fr. 102) q") == "ἐπιθυμεῖς (Ar. fr. 102)"
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run tests without Python optimization.")
+    check_greek_source()
     readme = (ROOT / "README.md").read_text("utf8")
     counts = {
         name: int(n.replace(",", ""))

@@ -6,6 +6,7 @@ from collections import defaultdict
 from pathlib import Path
 from urllib.parse import quote
 
+from cleanup import clean_gloss
 from core import greek, hentry, latin, load_h, nfc, read, strip
 
 from yomitan_bank import write_dictionary
@@ -41,7 +42,7 @@ def render(k, desc, lang, mono):
     if mono:
         links = (
             [link("Ἡσύχιος ↗", hes + "#q=" + quote(k))]
-            if "Ἡσύχιος" in desc
+            if k in source_heads
             else [link("Λεξικόν ↗", "https://el.wiktionary.org/wiki/" + quote(k))]
         )
     else:
@@ -81,17 +82,17 @@ def make(name, title, lang, target, data):
     mono = lang == target
     meta = dict(
         title=title,
-        format=3,
+        revision="2026.12.23.4",
         sequenced=True,
         sourceLanguage="la" if lang == "lat" else "grc",
         targetLanguage=target,
         author="Ἡσύχιος ὁ Ἀλεξανδρεύς" if mono else "Francisco López Pozo · adaptation",
         url=hes if mono else src,
-        description="Γλῶσσαι · Προσθῆκαι χωρισταὶ σημαίνονται."
+        description="Γλῶσσαι μετὰ προσθηκῶν."
         if mono
         else "Indicative equivalents aligned via Spanish entries. Approximate Schrevel page links. Includes editorial pairs.",
         attribution=(
-            "Greek Wikisource contributors, Γλώσσαι, via dmhruprecht/hesychius. CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/ — regrouped, normalized, supplemented."
+            "Greek Wikisource contributors, Γλώσσαι, via dmhruprecht/hesychius. CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/ — normalized and supplemented, damaged passages and sigla omitted."
             if mono
             else "Adapted from López Pozo, Diccionario Español-Griego-Latín (1997), nikita-moor/latin-dictionary. Page index latin-dict/Schrevel1831. Latin forms from latin-macronizer."
         )
@@ -100,8 +101,18 @@ def make(name, title, lang, target, data):
     keys = sorted(data)
     lat = latforms(keys) if lang == "lat" else {}
 
+    # Keep every headword. When two variants have exactly the same gloss,
+    # avoid sending the same lookup to both. Prefer an exact headword match.
+    seen = defaultdict(set)
+    for word, definition in data.items():
+        seen[definition].add(word)
+
     def aliases(k):
-        return lat[latin(k)] if lat else set(greek_aliases(k))
+        candidates = lat[latin(k)] if lat else set(greek_aliases(k))
+        used = seen[data[k]]
+        unique = candidates - used
+        used.update(unique)
+        return unique
 
     write_dictionary(
         name, meta, keys, aliases, lambda k: render(k, data[k], lang, mono)
@@ -135,14 +146,16 @@ if "mono" in sys.argv:
     d = defaultdict(list)
     for item in load_h():
         k = hentry(item)
-        if k and re.search("[α-ωΑ-Ω]", strip(k)) and item["t"].strip():
-            d[k].append(item["t"])
-    gloss = {k: "Ἡσύχιος · " + "\n".join(dict.fromkeys(v)) for k, v in d.items()}
+        text = clean_gloss(item["t"])
+        if text and re.search("[α-ω]", strip(k)) and not re.search(r"†|…|\.{2,}", k):
+            d[k].append(text)
+    source_heads = set(d)
+    gloss = {k: "\n".join(dict.fromkeys(v)) for k, v in d.items()}
     for line in (
         (Path(__file__).resolve().parents[2] / "data/lexica/supplement.txt")
         .read_text("utf-8-sig")
         .splitlines()
     ):
         k, t = line.split(" ", 1)
-        gloss[k] = "Προσθήκη · " + t + ("\n" + gloss[k] if k in gloss else "")
+        gloss[k] = "\n".join(dict.fromkeys([t, *d.get(k, [])]))
     make("Hesychius", "Ἡσύχιος · Γλῶσσαι", "grc", "grc", gloss)

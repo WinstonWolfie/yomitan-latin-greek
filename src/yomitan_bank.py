@@ -12,7 +12,8 @@ def validator(name):
 
 
 def write_dictionary(name, metadata, keys, aliases, render):
-    metadata.update(format=3, revision="2026.12.23.3", sequenced=True)
+    metadata.setdefault("revision", "2026.12.23.3")
+    metadata.update(format=3, sequenced=True)
     validator("index")(metadata)
     validate = validator("term")
     path = Path(name + ".zip")

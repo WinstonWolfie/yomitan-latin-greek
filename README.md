@@ -11,11 +11,11 @@ This repository contains the builders and editorial additions. The build downloa
 | `la-la/Forcellini-Latinum.zip` | Latin → Latin | 108 | Definitions, grammar and selected figurative uses |
 | `la-la/Forcellini-Exempla.zip` | Latin → Latin | 27 | Quotations with author and work references |
 | `la-mul/Forcellini-Translationes.zip` | Latin → multiple | 43 | Italian, French, English, Spanish, German and Ancient Greek |
-| `la-grc/Latino-Graecum.zip` | Latin → Ancient Greek | 7,891 | Greek equivalents of Latin words |
-| `grc-la/Graeco-Latinum.zip` | Ancient Greek → Latin | 17,478 | Latin equivalents of Greek words |
-| `grc-grc/Hesychius.zip` | Ancient Greek → Ancient Greek | 49,861 | Glosses of unusual words and senses |
+| `la-grc/Latino-Graecum.zip` | Latin → Ancient Greek | 7,255 | Greek equivalents of Latin words |
+| `grc-la/Graeco-Latinum.zip` | Ancient Greek → Latin | 15,122 | Latin equivalents of Greek words |
+| `grc-grc/Hesychius.zip` | Ancient Greek → Ancient Greek | 49,037 | Glosses of unusual words and senses |
 
-Counts exclude alternate spellings and inflections. Removing accents can merge distinct words, so check the accented heading before choosing a sense.
+Counts cover distinct headwords. Inflection redirects are excluded. When spelling variants share the same gloss, a lookup shows it once. Removing accents can merge distinct words, so check the accented heading before choosing a sense.
 
 ## Build
 
@@ -58,15 +58,19 @@ The link at the bottom of each entry uses [Forcellini headword quantities](https
 
 ### Latin ↔ Ancient Greek
 
-These experimental lists pair words through shared Spanish entries in [Francisco López Pozo’s 1997 trilingual dictionary](https://github.com/nikita-moor/latin-dictionary/tree/master/LopezPozo1997). Two words can share a Spanish translation while differing in sense. Accent reconstruction and parsing of the PDF conversion can also introduce errors. [109 editorial entries](data/lexica/core.tsv) replace selected automatic pairs in both directions.
+These experimental lists pair words through shared Spanish entries in [Francisco López Pozo’s 1997 trilingual dictionary](https://github.com/nikita-moor/latin-dictionary/tree/master/LopezPozo1997). Two words can share a Spanish translation while differing in sense. The builder uses explicit accents and breathings to distinguish competing lemmas and skips unresolved ambiguous forms. The original PDF conversion has damaged characters, so some entries are missing or imperfectly aligned. The [sense corrections](data/lexica/senses.tsv) override automatic matches for selected Greek words. Each tab-separated row starts with a Greek lemma followed by its Latin equivalents.
+
+For example, *ὅρος* gives *finis, limes, terminus*, *ὄρος* gives *mons*, and *ὀρός* gives *serum lactis*. Typing *ορος* finds all three.
+
+[109 editorial entries](data/lexica/core.tsv) replace selected automatic pairs in both directions.
 
 Logeion links open a lemma search. *Schrevel 1831 ≈* opens an approximate scan using the [Schrevel page indexes](https://github.com/latin-dict/Schrevel1831). The page may lack the word. Neither bilingual archive transcribes Schrevel or Hederich.
 
 ### Hesychius
 
-*Ἡσύχιος* marks the original glosses, including manuscript sigla. *Προσθήκη* marks [25 editorial explanations](data/lexica/supplement.txt). Hesychius often explains an uncommon sense of an otherwise familiar word.
+The dictionary combines source glosses with [26 editorial explanations](data/lexica/supplement.txt) without extra headings. When both appear, the editorial explanation comes first. An Ἡσύχιος link opens the original lookup. Entries supplied only by the editors link to Greek Wiktionary. Hesychius often explains an uncommon sense of an otherwise familiar word.
 
-The [Greek Wikisource contributors’ Γλῶσσαι](https://el.wikisource.org/wiki/Γλώσσαι) text comes via [dmhruprecht/hesychius](https://github.com/dmhruprecht/hesychius). The adapted text retains [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The builder normalizes headings, groups duplicate entries and skips empty records.
+The [Greek Wikisource contributors’ Γλῶσσαι](https://el.wikisource.org/wiki/Γλώσσαι) text comes via [dmhruprecht/hesychius](https://github.com/dmhruprecht/hesychius). The adapted text retains [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The builder normalizes headings, removes manuscript sigla and damaged clauses, and skips entries without a usable Greek gloss. Short synonyms and parenthetical citations are retained. The cleanup is automatic and can omit valid readings.
 
 ### Morphology and distribution
 

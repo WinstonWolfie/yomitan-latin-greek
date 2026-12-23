@@ -2,7 +2,7 @@ import functools
 import json
 import re
 import unicodedata as ud
-from collections import Counter, defaultdict
+from collections import defaultdict
 from pathlib import Path
 
 
@@ -57,20 +57,19 @@ def decode(s):
 
 def morphology():
     assert Path("analyses.txt").stat().st_size == 77801672
-    lemmas = defaultdict(Counter)
+    lemmas = defaultdict(set)
     table = defaultdict(set)
     for line in open("analyses.txt", encoding="utf8"):
         for part in re.split(r"(?<=})\t", line):
             a = decode(part.split("\t")[0])
             if not a or not a.isalpha():
                 continue
-            # Preserve source order to break frequency ties consistently.
             for item in dict.fromkeys(re.findall(r"\{([^\t{}]+)\t", part)):
                 k = decode(item.split(",")[-1])
                 if k and k.isalpha():
-                    lemmas[greek(k)][k] += 1
+                    lemmas[greek(k)].add(k)
                     table[k].add(a)
-    save("lemmas.json", {k: v.most_common(1)[0][0] for k, v in lemmas.items()})
+    save("lemmas.json", {k: sorted(v) for k, v in lemmas.items()})
     save("forms.json", {k: sorted(v) for k, v in table.items()})
     print(len(table), sum(map(len, table.values())))
 

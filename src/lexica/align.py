@@ -2,7 +2,8 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from core import greek, latin, read, save, strip
+from cleanup import GREEK, match_lemma
+from core import latin, read, save, strip
 
 lem = read("lemmas.json")
 la = {}
@@ -27,15 +28,6 @@ def latword(s):
         return la[s]
 
 
-def grword(s):
-    s = s.strip(" ´`’'-.·")
-    if not re.search("[α-ωµΑ-Ω]", s):
-        return
-    w = greek(s.replace(" ", "")).translate(str.maketrans("aeiouyµ", "αειουυμ"))
-    if len(w) > 2 and w in lem:
-        return lem[w]
-
-
 pairs = defaultdict(Counter)
 for line in open("dict.txt", encoding="utf8"):
     if not re.match(r"^\*[^ *]+\*", line):
@@ -49,10 +41,14 @@ for line in open("dict.txt", encoding="utf8"):
             part = part.split(":", 1)[1]
         m = re.search(r"(?<!\S)([a-zA-Z]{2,}(?:, *[a-zA-Z]+)*)[., ]*$", part.strip())
         prefix = part.strip()[: m.start()] if m else part
+        # A multiword Latin predicate cannot be translated by its final token.
+        if re.search(r"(?:^|\s)[a-zA-Z]{3,}\s*$", prefix) and m:
+            pending = []
+            continue
         for i, sub in enumerate(prefix.split(",")):
-            if i and len(sub.strip()) < 6:
+            if sub.strip().startswith("-") or (i and len(sub.strip()) < 6):
                 continue
-            word = grword(sub)
+            word = match_lemma(sub, lem)
             if word and word not in [
                 "οὗ",
                 "οἱ",
@@ -89,7 +85,7 @@ for line in open("dict.txt", encoding="utf8"):
                     for w in dict.fromkeys(pending):
                         pairs[key][w] += 1
             pending = []
-        elif re.search("[a-z]{3,}", prefix) and not re.search("[?-??]", prefix):
+        elif re.search("[a-z]{3,}", prefix) and not GREEK.search(prefix):
             pending = []
 
 manual = {}
@@ -108,6 +104,16 @@ out = {
     if latin(a) not in replace
 }
 out.update(manual)
+# Corrections are separate from the core list so individual Greek senses
+# can be corrected without erasing other translations of the Latin word.
+corrections = Path(__file__).resolve().parents[2] / "data/lexica/senses.tsv"
+for line in corrections.read_text("utf-8-sig").splitlines():
+    word, *targets = line.split("\t")
+    for group in out.values():
+        if word in group:
+            group.remove(word)
+    for target in targets:
+        out.setdefault(target, []).insert(0, word)
 out = {a: v for a, v in out.items() if v}
 save("pairs.json", out)
 print(len(out), sum(map(len, out.values())))
