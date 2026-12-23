@@ -39,7 +39,15 @@ Run one build at a time because the builders share a cache. If a checksum differ
 1. Remove previous versions of these dictionaries before importing the replacements. Open Yomitan settings and select the source language, Latin or Ancient Greek.
 2. Open the dictionary manager and import the desired ZIPs without extracting them.
 
-Keep dictionary deinflection enabled. Each lemma has one entry per dictionary. Forms such as *vitae* and *mortem* point to *vita* and *mors*. A form can still lead to several distinct lemmas. Use grouped results to see contributions from different dictionaries together.
+Keep dictionary deinflection enabled. Each lemma has one entry per dictionary. Forms such as *vitae* and *mortem* point to *vita* and *mors*. A form can still lead to several distinct lemmas.
+
+### Send multiple definitions to one Anki note
+
+1. In Yomitan settings, set **Result grouping mode** to **Group by term**. This groups identical headwords even when their readings differ.
+2. In the [Anki field mapping](https://yomitan.wiki/anki/), set the definition field to `{glossary}`.
+3. Look up *λόγος*. If Wiktionary, Graeco-Latinum and Hesychius appear together, click **Add to Anki** on the grouped result once to include all three definitions in one note.
+
+If results stay separate, compare the displayed headwords. Differences in spelling, diacritics or choice of lemma can prevent grouping.
 
 Only external links require a connection.
 
