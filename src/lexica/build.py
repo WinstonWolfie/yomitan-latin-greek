@@ -39,20 +39,26 @@ def link(label, url):
 
 
 def render(k, desc, lang, mono):
-    if mono:
-        links = (
-            [link("Ἡσύχιος ↗", hes + "#q=" + quote(k))]
-            if k in source_heads
-            else [link("Λεξικόν ↗", "https://el.wiktionary.org/wiki/" + quote(k))]
+    lemma = k.split(" (", 1)[0] if lang == "lat" else k
+    links = []
+    if lang == "lat":
+        query = quote(strip(lemma), safe="")
+        links.extend(
+            [
+                link(
+                    "Forcellini ↗",
+                    "https://www.lexica.linguax.com/forc2.php?searchedLG=" + query,
+                ),
+                " · ",
+            ]
         )
-    else:
-        links = [
-            link(
-                "Logeion ↗", "https://logeion.uchicago.edu/" + quote(k.split(" (")[0])
-            ),
-            "   ·   ",
-            link("Schrevel 1831 ≈", scan(k, lang)),
-        ]
+    elif mono and k in source_heads:
+        links.extend([link("Ἡσύχιος ↗", hes + "#q=" + quote(k, safe="")), " · "])
+    links.append(
+        link("Logeion ↗", "https://logeion.uchicago.edu/" + quote(lemma, safe=""))
+    )
+    if not mono:
+        links.extend([" · ", link("Schrevel ≈", scan(lemma, lang))])
     return [{"type": "structured-content", "content": [desc + "\n", *links]}]
 
 
@@ -104,7 +110,7 @@ def make(name, title, lang, target, data):
     mono = lang == target
     meta = dict(
         title=title,
-        revision="2026.12.23.4" if mono else "2026.12.28.1",
+        revision="2026.12.28.2",
         sequenced=True,
         sourceLanguage="la" if lang == "lat" else "grc",
         targetLanguage=target,

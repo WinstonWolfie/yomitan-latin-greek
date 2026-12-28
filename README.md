@@ -57,7 +57,7 @@ Keep dictionary deinflection enabled. Each lemma has one entry per dictionary. F
 
 If results stay separate, compare the displayed headwords. Differences in spelling, diacritics or choice of lemma can prevent grouping.
 
-Only external links require a connection.
+Every entry starts with an offline definition or translation. Only the links below it require a connection. **↗** opens a headword lookup and **≈** opens an approximate scan. A lookup may have no matching entry on the external site.
 
 ## Sources and limitations
 
@@ -76,11 +76,11 @@ These conservative checks omit many valid equivalents. Editorial entries bypass 
 
 For example, *ὅρος* gives *finis, limes, terminus*, *ὄρος* gives *mons*, and *ὀρός* gives *serum lactis*. Typing *ορος* finds all three.
 
-Logeion links open a lemma search. *Schrevel 1831 ≈* opens an approximate scan using the [Schrevel page indexes](https://github.com/latin-dict/Schrevel1831). The page may lack the word. Neither bilingual archive transcribes Schrevel or Hederich.
+Latin entries link to [Forcellinus Electronicus Novus](https://www.lexica.linguax.com/forc2.php?searchedLG=amo) for Latin definitions. All three dictionaries link to Logeion. In both bilingual dictionaries, *Schrevel ≈* opens an approximate scan using the [Schrevel page indexes](https://github.com/latin-dict/Schrevel1831). The page may lack the word. Neither bilingual archive transcribes Schrevel or Hederich.
 
 ### Hesychius
 
-The dictionary combines source glosses with [26 editorial explanations](data/lexica/supplement.txt) without extra headings. When both appear, the editorial explanation comes first. An Ἡσύχιος link opens the original lookup. Entries supplied only by the editors link to Greek Wiktionary. Hesychius often explains an uncommon sense of an otherwise familiar word.
+The dictionary combines source glosses with [26 editorial explanations](data/lexica/supplement.txt) without extra headings. When both appear, the editorial explanation comes first. An Ἡσύχιος link opens the original lookup. Entries supplied only by the editors link to Logeion alone. Hesychius often explains an uncommon sense of an otherwise familiar word.
 
 The [Greek Wikisource contributors’ Γλῶσσαι](https://el.wikisource.org/wiki/Γλώσσαι) text comes via [dmhruprecht/hesychius](https://github.com/dmhruprecht/hesychius). The adapted text retains [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The builder normalizes headings, removes manuscript sigla and damaged clauses, and skips entries without a usable Greek gloss. Short synonyms and parenthetical citations are retained. The cleanup is automatic and can omit valid readings.
 

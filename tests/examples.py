@@ -3,9 +3,10 @@
 import json
 import re
 import sys
+import unicodedata
 import zipfile
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
@@ -23,6 +24,49 @@ CASES = {
     },
     "grc-grc/Hesychius": {"λόγον": "ὑπόθεσις", "ἔρωτος": "πόθος", "ἀνθρώπων": "ζῷον"},
 }
+
+
+EDITORIAL_ONLY = frozenset(
+    "βιβλίον γράφω καλός λέγω ποιέω φιλέω ἀγάπη ἀγαθός ἀγαπάω ἄνθρωπος ὄρος ὕδωρ".split()
+)
+
+
+def check_links(direction, head, contents):
+    lemma = head.split(" (", 1)[0] if direction == "la-grc" else head
+    expected = []
+    if direction == "la-grc":
+        plain = "".join(
+            c
+            for c in unicodedata.normalize("NFD", lemma.lower())
+            if not unicodedata.combining(c)
+        )
+        expected.append(
+            (
+                "Forcellini ↗",
+                "https://www.lexica.linguax.com/forc2.php?searchedLG="
+                + quote(plain, safe=""),
+            )
+        )
+    elif direction == "grc-grc" and head not in EDITORIAL_ONLY:
+        expected.append(
+            (
+                "Ἡσύχιος ↗",
+                "https://dmhruprecht.github.io/hesychius/#q=" + quote(head, safe=""),
+            )
+        )
+    expected.append(
+        ("Logeion ↗", "https://logeion.uchicago.edu/" + quote(lemma, safe=""))
+    )
+    if direction != "grc-grc":
+        scan = contents[-1]["href"]
+        assert re.fullmatch(
+            r"https://latin-dict\.github\.io/Schrevel1831/\d{4}\.png", scan
+        )
+        expected.append(("Schrevel ≈", scan))
+    assert contents[2::2] == [" · "] * (len(expected) - 1)
+    assert contents[1::2] == [
+        {"tag": "a", "content": label, "href": url} for label, url in expected
+    ], (head, contents)
 
 
 def check(name, count):
@@ -91,15 +135,7 @@ def check(name, count):
                     definition = contents[0].strip()
                     assert definition and not definition.startswith(head + "\n")
                     heads[head] = definition
-                    links = [
-                        item["href"]
-                        for item in contents
-                        if isinstance(item, dict) and item.get("tag") == "a"
-                    ]
-                    assert links and all(
-                        urlsplit(u).scheme == "https" and urlsplit(u).hostname
-                        for u in links
-                    )
+                    check_links(direction, head, contents)
                     if direction in ("la-grc", "grc-la"):
                         for word in definition.split(", "):
                             pairs.add(
