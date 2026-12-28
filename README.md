@@ -8,8 +8,8 @@ This repository contains the builders and editorial additions. The build downloa
 
 | Local file under `dist/` | Direction | Headwords | What appears in the popup |
 | --- | --- | ---: | --- |
-| `la-grc/Latino-Graecum.zip` | Latin → Ancient Greek | 7,255 | Greek equivalents of Latin words |
-| `grc-la/Graeco-Latinum.zip` | Ancient Greek → Latin | 15,122 | Latin equivalents of Greek words |
+| `la-grc/Latino-Graecum.zip` | Latin → Ancient Greek | 3,373 | Greek equivalents of Latin words |
+| `grc-la/Graeco-Latinum.zip` | Ancient Greek → Latin | 5,207 | Latin equivalents of Greek words |
 | `grc-grc/Hesychius.zip` | Ancient Greek → Ancient Greek | 49,037 | Glosses of unusual words and senses |
 
 Counts cover distinct headwords. Inflection redirects are excluded. When spelling variants share the same gloss, a lookup shows it once. Removing accents can merge distinct words, so check the accented heading before choosing a sense.
@@ -24,7 +24,7 @@ python build.py all
 python build.py test
 ```
 
-The first build requires internet access and may take several minutes. The builder verifies every download against [sources.json](sources.json). Interrupted transfers are retried. If a download still fails, rerun the same command. Later builds reuse the local `.cache/` directory. No neighboring repositories are required.
+The first build requires internet access and may take several minutes. The two reference lexicons alone add about 438 MB of downloads. The builder verifies every download against [sources.json](sources.json). Interrupted transfers are retried. If a download still fails, rerun the same command. Later builds reuse the local `.cache/` directory. No neighboring repositories are required.
 
 | Command | Result |
 | --- | --- |
@@ -32,7 +32,7 @@ The first build requires internet access and may take several minutes. The build
 | `python build.py fetch` | Download and verify all inputs without building |
 | `python build.py test` | Check all three ZIPs, README counts, example lookups and bilingual pair consistency |
 
-Run one build at a time because the builders share a cache. If a checksum differs, check the upstream file against the pinned version before changing the manifest. The build validates dictionary metadata and every term bank against Yomitan schemas and checks the generated lookup forms. The offline tests read every lookup row and check that the bilingual lists agree in both directions. They check link syntax without opening websites. They do not verify translation quality or browser import.
+Run one build at a time because the builders share a cache. If a checksum differs, check the upstream file against the pinned version before changing the manifest. The build validates dictionary metadata and every term bank against Yomitan schemas and checks the generated lookup forms. Keep the build cache for the alignment checks. The offline tests read every lookup row and check that the bilingual lists agree in both directions. They check link syntax without opening websites. They do not verify translation quality or browser import.
 
 ## Import into Yomitan
 
@@ -55,11 +55,18 @@ Only external links require a connection.
 
 ### Latin ↔ Ancient Greek
 
-The builder uses the [Forcellini headword list](https://github.com/nkprasad12/forcellini-words) to identify Latin words. These experimental lists pair words through shared Spanish entries in [Francisco López Pozo’s 1997 trilingual dictionary](https://github.com/nikita-moor/latin-dictionary/tree/master/LopezPozo1997). Two words can share a Spanish translation while differing in sense. The builder uses explicit accents and breathings to distinguish competing lemmas and skips unresolved ambiguous forms. The original PDF conversion has damaged characters, so some entries are missing or imperfectly aligned. The [sense corrections](data/lexica/senses.tsv) override automatic matches for selected Greek words. Each tab-separated row starts with a Greek lemma followed by its Latin equivalents.
+**Use the bilingual results as possible translations for particular senses.** Check the context before making an Anki card. An entry can include words that are unsuitable in other senses, and missing entries do not rule out a translation.
+
+For example, *repudio* gives παραιτέομαι for declining or refusing and ἀπολύω or ἀποπέμπω for dismissal or divorce. The unmarked spelling *repudio* can also be the dative or ablative of *repudium*. That separate noun entry gives ἀποπομπή and ἀπόπεμψις. Similarly, *voluit* leads to *volo* (want) and *volavit* to *volo (volare)* (fly).
+
+The builder reads [Francisco López Pozo’s 1997 trilingual dictionary](https://github.com/nikita-moor/latin-dictionary/tree/master/LopezPozo1997). It processes explicitly labelled secondary senses separately and skips ambiguous or damaged readings. Each automatic pair must pass two checks.
+
+1. The Latin headword must have a single supported grammatical category and lemma identity. Greek tense evidence identifies verbs. The builder estimates noun versus adjective from the genders attested in Eulexis. This heuristic can miss common-gender nouns and adjectives with incomplete paradigms.
+2. The pair must share a short English gloss in [Lewis & Short and LSJ from Perseus](https://github.com/PerseusDL/lexica/tree/1c34cdf756c63cf37db61bd366d733431dbd7aa0/CTS_XML_TEI/perseus/pdllex). The comparison uses the first 12 distinct eligible glosses on each side, reduced to five for many-to-many lists. English glosses are used only during the build. A shared English word can have different meanings in the two entries.
+
+These conservative checks omit many valid equivalents. Editorial entries bypass them. [Core pairs](data/lexica/core.tsv) reserve both sides of a translation, [Latin revisions](data/lexica/latin.tsv) replace individual Latin entries, and [Greek revisions](data/lexica/senses.tsv) replace individual Greek entries last. Both ZIPs use the resulting pair list. The local `.cache/alignment-audit.json` records each evaluated candidate’s Latin lemma, Greek lemma, source type and decision before editorial changes.
 
 For example, *ὅρος* gives *finis, limes, terminus*, *ὄρος* gives *mons*, and *ὀρός* gives *serum lactis*. Typing *ορος* finds all three.
-
-[109 editorial entries](data/lexica/core.tsv) replace selected automatic pairs in both directions.
 
 Logeion links open a lemma search. *Schrevel 1831 ≈* opens an approximate scan using the [Schrevel page indexes](https://github.com/latin-dict/Schrevel1831). The page may lack the word. Neither bilingual archive transcribes Schrevel or Hederich.
 

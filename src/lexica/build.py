@@ -47,7 +47,9 @@ def render(k, desc, lang, mono):
         )
     else:
         links = [
-            link("Logeion ↗", "https://logeion.uchicago.edu/" + quote(k)),
+            link(
+                "Logeion ↗", "https://logeion.uchicago.edu/" + quote(k.split(" (")[0])
+            ),
             "   ·   ",
             link("Schrevel 1831 ≈", scan(k, lang)),
         ]
@@ -63,14 +65,34 @@ def greek_aliases(w):
             yield nfc(re.sub("\u0301(?=\u0345?ς?$)", "\u0300", ud.normalize("NFD", a)))
 
 
+# Numbered macronizer lemmas distinguish homographs. An unmarked form
+# may match two entries, but their distinct inflections must stay separate.
+IDENTITIES = {
+    "liber": "liber4",
+    "līber": "liber",
+    "volo (volare)": "volo2",
+    "labor": "labor2",
+    "occīdō": "occido",
+    "occidō": "occido2",
+    "lego": "lego2",
+    "dico": "dico2",
+}
+
+
 def latforms(keys):
     out = defaultdict(set)
+    heads = {}
     for key in keys:
-        out[latin(key)].update([key, latin(key), key.replace("j", "i")])
+        base = key.split(" (")[0]
+        identity = latin(IDENTITIES.get(key, key))
+        if identity in heads:
+            raise ValueError(f"Ambiguous morphology for {key}")
+        heads[identity] = key
+        out[key].update([base, strip(base), latin(base), base.replace("j", "i")])
     for line in open("macrons.txt", encoding="utf8"):
         a, _, b, m, *_ = line.rstrip().split("\t")
-        k = latin(b.strip("0123456789"))
-        if k in out and a.isascii() and a.isalpha():
+        k = heads.get(latin(b))
+        if k and b.islower() and a.isascii() and a.isalpha():
             out[k].add(a)
             marked = nfc(m.lower().replace("^", "").replace("_", "\u0304"))
             if marked.isalpha() and strip(marked) == a:
@@ -82,7 +104,7 @@ def make(name, title, lang, target, data):
     mono = lang == target
     meta = dict(
         title=title,
-        revision="2026.12.23.4",
+        revision="2026.12.23.4" if mono else "2026.12.28.1",
         sequenced=True,
         sourceLanguage="la" if lang == "lat" else "grc",
         targetLanguage=target,
@@ -90,11 +112,11 @@ def make(name, title, lang, target, data):
         url=hes if mono else src,
         description="Γλῶσσαι μετὰ προσθηκῶν."
         if mono
-        else "Indicative equivalents aligned via Spanish entries. Approximate Schrevel page links. Includes editorial pairs.",
+        else "Possible equivalents in selected senses only. Automatic matches checked against LSJ and Lewis & Short. Approximate Schrevel page links. Includes editorial pairs.",
         attribution=(
             "Greek Wikisource contributors, Γλώσσαι, via dmhruprecht/hesychius. CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/ — normalized and supplemented, damaged passages and sigla omitted."
             if mono
-            else "Adapted from López Pozo, Diccionario Español-Griego-Latín (1997), nikita-moor/latin-dictionary. Page index latin-dict/Schrevel1831. Latin forms from latin-macronizer."
+            else "Adapted from López Pozo, Diccionario Español-Griego-Latín (1997), nikita-moor/latin-dictionary. Page index latin-dict/Schrevel1831. Latin forms from latin-macronizer. Alignment checked using PerseusDL/lexica (LSJ and Lewis & Short)."
         )
         + " Greek inflections from PhVerkerk/Eulexis_off_line, analyses_gr.txt.",
     )
@@ -108,7 +130,7 @@ def make(name, title, lang, target, data):
         seen[definition].add(word)
 
     def aliases(k):
-        candidates = lat[latin(k)] if lat else set(greek_aliases(k))
+        candidates = lat[k] if lat else set(greek_aliases(k))
         used = seen[data[k]]
         unique = candidates - used
         used.update(unique)

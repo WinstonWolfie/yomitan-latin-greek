@@ -59,16 +59,23 @@ def morphology():
     assert Path("analyses.txt").stat().st_size == 77801672
     lemmas = defaultdict(set)
     table = defaultdict(set)
+    evidence = defaultdict(set)
     for line in open("analyses.txt", encoding="utf8"):
         for part in re.split(r"(?<=})\t", line):
             a = decode(part.split("\t")[0])
             if not a or not a.isalpha():
                 continue
-            for item in dict.fromkeys(re.findall(r"\{([^\t{}]+)\t", part)):
+            for item, analysis in re.findall(r"\{([^\t{}]+)\t([^{}]*)\}", part):
                 k = decode(item.split(",")[-1])
                 if k and k.isalpha():
                     lemmas[greek(k)].add(k)
                     table[k].add(a)
+                    tag = analysis.split(" ")[0]
+                    if tag in {"pres", "imperf", "fut", "aor", "perf", "plup"}:
+                        evidence[k].add("v")
+                    elif tag in {"masc", "fem", "neut"}:
+                        evidence[k].add(tag)
+    save("categories.json", {k: sorted(v) for k, v in evidence.items()})
     save("lemmas.json", {k: sorted(v) for k, v in lemmas.items()})
     save("forms.json", {k: sorted(v) for k, v in table.items()})
     print(len(table), sum(map(len, table.values())))

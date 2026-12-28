@@ -37,6 +37,22 @@ def check(name, count):
     homographs = {"ὅρος", "ὄρος", "ὀρός"}
     targets = {k: set() for k in homographs | {"ορος", "ειμι", "εἶμι", "εἰμί"}}
 
+    latin_forms = {
+        "repudio": {"repudio", "repudium"},
+        "repudiavit": {"repudio"},
+        "repudii": {"repudium"},
+        "volavit": {"volo (volare)"},
+        "voluit": {"volo"},
+        "libri": {"liber"},
+        # Also a possible passive form of libo.
+        "līber": {"līber", "libo"},
+        "laboris": {"labor"},
+        "legit": {"lego"},
+        "dixit": {"dico"},
+        "occīdit": {"occīdō"},
+        "occidit": {"occīdō", "occidō"},
+    }
+    targets.update({form: set() for form in latin_forms})
     pairs = set()
     total = 0
     with zipfile.ZipFile(path) as archive:
@@ -106,6 +122,16 @@ def check(name, count):
     assert wanted.keys() <= hits, (name, wanted.keys() - hits)
     if direction.startswith("la-"):
         assert {"vitae", "mortem"} <= hits
+        for form, expected in latin_forms.items():
+            assert targets[form] == expected, (form, targets[form])
+        assert heads["repudio"] == "παραιτέομαι, ἀπολύω, ἀποπέμπω"
+        assert heads["repudium"] == "ἀποπομπή, ἀπόπεμψις"
+        assert heads["pars"] == "μέρισμα, μερίς, μοῖρα"
+        assert heads["līber"] == "ἐλεύθερος" and "ἐλεύθερος" not in heads["liber"]
+        assert "πέτομαι" not in heads["volo"]
+        assert heads["volo (volare)"] == "πέτομαι"
+        assert "ἄφιξις" not in heads["discessus"]
+        assert "ὁμηρεία" not in heads["donum"]
     if direction.startswith("grc-"):
         assert targets["ορος"] == homographs, targets
         for word in homographs:
@@ -138,6 +164,13 @@ def check_greek_source():
     # Check the parser independently of the editorial overrides.
     sys.path.insert(0, str(ROOT / "src" / "lexica"))
     from cleanup import clean_gloss, match_lemma
+    from evidence import glosses
+
+    assert list(glosses("<tr>to put away, divorce</tr>", True)) == [
+        "put away",
+        "divorce",
+    ]
+    assert list(glosses('<hi rend="ital">gen., a gift</hi>', False)) == ["gift"]
 
     variants = {"οροσ": ["ὅρος", "ὄρος", "ὀρός"]}
     for lemma in variants["οροσ"]:
@@ -172,4 +205,29 @@ if __name__ == "__main__":
     results = {name: check(name, counts[name]) for name in CASES}
     forward = results["la-grc/Latino-Graecum"]
     assert forward and forward == results["grc-la/Graeco-Latinum"]
+    audit = json.loads((ROOT / ".cache/alignment-audit.json").read_text("utf8"))
+    assert ["repudio", "ἀποπέμπω", "secondary", "secondary"] in audit
+    for noun in ("ἄφιξις", "ἀποπομπή", "ἀπόρρημα", "ἀπόρρησις"):
+        assert ["repudio", noun, "main", "grammar"] in audit
+    assert ["repudio", "ἀποθυννίζω", "main", "sense"] in audit
+    accepted = {(a, w) for a, w, source, decision in audit if source == decision}
+    for name in ("core", "latin", "senses"):
+        for row in (
+            (ROOT / f"data/lexica/{name}.tsv").read_text("utf-8-sig").splitlines()
+        ):
+            key, values = row.split("\t", 1)
+            for value in values.split("\t") if name == "senses" else values.split():
+                pair = (value, key) if name == "senses" else (key, value)
+                assert pair in forward, pair
+                accepted.add(pair)
+    assert forward <= accepted, forward - accepted
+    # Editorial additions can bypass alignment. Scan the final archives too.
+    categories = json.loads((ROOT / ".cache/categories.json").read_text("utf8"))
+    verb_status = {}
+    for lemma, word in forward:
+        tags = categories.get(word, [])
+        if tags:
+            verb_status.setdefault(lemma, set()).add("v" in tags)
+    mixed = {lemma for lemma, flags in verb_status.items() if len(flags) > 1}
+    assert not mixed, mixed
     print("OK", len(forward), "reciprocal bilingual pairs")

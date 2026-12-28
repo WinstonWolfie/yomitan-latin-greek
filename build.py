@@ -95,6 +95,7 @@ def main():
         list(pool.map(fetch, sorted(names)))
     if target in ("all", "greek"):
         run("lexica/core.py")
+        run("lexica/evidence.py")
         run("lexica/align.py")
         run("lexica/build.py", "la", "grc", "mono")
         publish_local(OUTPUTS)
