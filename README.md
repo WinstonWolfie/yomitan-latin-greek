@@ -14,6 +14,14 @@ This repository contains the builders and editorial additions. The build downloa
 
 Counts cover distinct headwords. Inflection redirects are excluded. When spelling variants share the same gloss, a lookup shows it once. Removing accents can merge distinct words, so check the accented heading before choosing a sense.
 
+## How these editions differ from the originals
+
+**Latino-Graecum and Graeco-Latinum.** López Pozo’s original dictionary starts with Spanish headwords and gives Greek and Latin equivalents. These editions use the Spanish entries to identify possible matches, filter them, and incorporate editorial corrections. Both directions draw on the same 7,080 Latin–Greek pairs. The popups omit the Spanish headings and sense labels, so a list can bring together translations that apply in different contexts. For example, *repudio* can mean refusing a request or dismissing a spouse. The [source notes](#sources-and-limitations) explain which Greek verbs fit each sense.
+
+**Hesychius.** This edition groups glosses under normalized Greek headwords, removes duplicate glosses and some damaged text, and adds 26 editorial explanations. These appear alongside the ancient glosses without separate labels. Follow the Ἡσύχιος link to check the source wording before quoting it.
+
+**All three editions** add inflected forms and spelling variants for lookup. For example, searching *λόγον* takes you to *λόγος*. These extra forms do not count as new dictionary entries.
+
 ## Build
 
 Use Python 3.14 and curl 7.71 or later. Run these commands from the repository root, preferably in a virtual environment.
@@ -81,6 +89,10 @@ The [Greek Wikisource contributors’ Γλῶσσαι](https://el.wikisource.org
 Inflections come from [Alatius/latin-macronizer](https://github.com/Alatius/latin-macronizer) and [Eulexis](https://github.com/PhVerkerk/Eulexis_off_line). The builders use [Yomitan schemas](https://github.com/yomidevs/yomitan/tree/master/ext/data/schemas).
 
 The repository excludes third-party downloads, generated data and ZIPs. Review each source’s terms before distributing compiled dictionaries, especially the uncertain rights to the López Pozo conversion. The GitHub workflow builds and checks the files without publishing them.
+
+## Acknowledgments
+
+The Yomitan adaptations were developed with the help of GPT-6.3 Astra. The original dictionaries and reference works are credited [above](#sources-and-limitations).
 
 ## Contributing corrections
 
